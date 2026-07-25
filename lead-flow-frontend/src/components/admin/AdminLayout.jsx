@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import Sidebar from './Sidebar';
 import Header from './Header';
+import Footer from '../Footer';
 
 export default function AdminLayout({ user, currentRoute, onNavigate, onLogout, title, children }) {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
@@ -30,6 +31,8 @@ export default function AdminLayout({ user, currentRoute, onNavigate, onLogout, 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
           {children}
         </main>
+
+        <Footer />
       </div>
     </div>
   );

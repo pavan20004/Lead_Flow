@@ -6,6 +6,7 @@ import PublicLeadForm from './components/PublicLeadForm';
 import ProductsPage from './components/ProductsPage';
 import WhyLeadFlowPage from './components/WhyLeadFlowPage';
 import LoginPage from './components/LoginPage';
+import Footer from './components/Footer';
 
 // Dashboard Layout & Protected Route Guard
 import AdminLayout from './components/admin/AdminLayout';
@@ -271,6 +272,10 @@ export default function App() {
         )}
 
       </main>
+
+      {!user && (
+        <Footer />
+      )}
     </div>
   );
 }
