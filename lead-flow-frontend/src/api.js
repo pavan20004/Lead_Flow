@@ -1,6 +1,9 @@
 // API Client Service for LeadFlow React App
 
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+
 export const getStoredToken = () => sessionStorage.getItem('leadflow_token');
+
 export const getStoredUser = () => {
   try {
     return JSON.parse(sessionStorage.getItem('leadflow_user') || 'null');
@@ -10,11 +13,17 @@ export const getStoredUser = () => {
 };
 
 export const setAuthSession = (token, user) => {
-  if (token) sessionStorage.setItem('leadflow_token', token);
-  else sessionStorage.removeItem('leadflow_token');
+  if (token) {
+    sessionStorage.setItem('leadflow_token', token);
+  } else {
+    sessionStorage.removeItem('leadflow_token');
+  }
 
-  if (user) sessionStorage.setItem('leadflow_user', JSON.stringify(user));
-  else sessionStorage.removeItem('leadflow_user');
+  if (user) {
+    sessionStorage.setItem('leadflow_user', JSON.stringify(user));
+  } else {
+    sessionStorage.removeItem('leadflow_user');
+  }
 };
 
 export const clearAuthSession = () => {
@@ -24,6 +33,7 @@ export const clearAuthSession = () => {
 
 export async function apiFetch(endpoint, method = 'GET', body = null) {
   const token = getStoredToken();
+
   const headers = {
     'Content-Type': 'application/json'
   };
@@ -32,22 +42,39 @@ export async function apiFetch(endpoint, method = 'GET', body = null) {
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  const config = { method, headers };
+  const config = {
+    method,
+    headers
+  };
+
   if (body) {
     config.body = JSON.stringify(body);
   }
 
-  const res = await fetch(endpoint, config);
-  if (res.status === 204) return null;
+  const response = await fetch(`${API_BASE_URL}${endpoint}`, config);
 
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    // Only dispatch auth-session-expired for protected API endpoints, NOT during login attempts
-    if (res.status === 401 && !endpoint.includes('/api/auth/login')) {
+  if (response.status === 204) {
+    return null;
+  }
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    if (
+      response.status === 401 &&
+      !endpoint.includes('/api/auth/login')
+    ) {
       clearAuthSession();
       window.dispatchEvent(new Event('auth-session-expired'));
     }
-    throw new Error(data.message || (res.status === 401 ? 'Invalid email or password' : `API error (${res.status})`));
+
+    throw new Error(
+      data.message ||
+        (response.status === 401
+          ? 'Invalid email or password'
+          : `API Error (${response.status})`)
+    );
   }
+
   return data;
 }
