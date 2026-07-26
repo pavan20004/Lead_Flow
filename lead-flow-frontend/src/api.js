@@ -1,6 +1,4 @@
-// API Client Service for LeadFlow React App
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'https://lead-flow-e8v7.onrender.com').replace(/\/$/, '');
 
 export const getStoredToken = () => sessionStorage.getItem('leadflow_token');
 

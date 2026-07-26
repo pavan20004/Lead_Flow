@@ -109,4 +109,15 @@ public class AuthAndPermissionsTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.assignedTo.id").value(3));
     }
+
+    @Test
+    public void corsPreflightRequest_succeedsForVercelOrigin() throws Exception {
+        mockMvc.perform(options("/api/auth/login")
+                        .header("Origin", "https://lead-flow-63ut95wnt-personal-1c8a.vercel.app")
+                        .header("Access-Control-Request-Method", "POST"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", "https://lead-flow-63ut95wnt-personal-1c8a.vercel.app"))
+                .andExpect(header().string("Access-Control-Allow-Credentials", "true"));
+    }
 }
+
